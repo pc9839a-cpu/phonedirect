@@ -553,6 +553,7 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button,[role='but
 
 /* Fixed consultation CTA — large readable text, restrained spotlight animation */
 .fixed-cta{position:fixed;z-index:1000;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100% - 24px),458px);padding:0;border:0;background:transparent}
+.fixed-cta[hidden],body:has(#leadForm :focus) .fixed-cta{display:none}
 .fixed-cta a{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:65px;padding:11px 24px;border:1px solid rgba(165,208,255,.75);border-radius:16px;background:linear-gradient(110deg,#0755df,#1769f5 53%,#0b56dd);color:#fff;box-shadow:0 12px 30px rgba(9,80,196,.3),inset 0 1px rgba(255,255,255,.25);overflow:hidden;font-size:28px;font-weight:900;letter-spacing:-.065em;line-height:1.25;transition:transform .2s ease,box-shadow .2s ease;animation:pdCTAEmphasis 3.8s ease-in-out infinite}
 .fixed-cta a::before{content:"";position:absolute;inset:0 auto 0 -55%;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-25deg);pointer-events:none;animation:pdCTALightPass 4.5s ease-in-out infinite}
 .fixed-cta .cta-label,.fixed-cta .cta-arrow{position:relative;z-index:1;flex:none}
@@ -860,6 +861,13 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button,[role='but
 (()=>{'use strict';
 const models={s26:{label:'Galaxy S26'},plus:{label:'Galaxy S26+'},ultra:{label:'Galaxy S26 Ultra'},flip:{label:'Galaxy Z Flip8'},fold:{label:'Galaxy Z Fold8'}};
 const qs=(s)=>document.querySelector(s),qsa=(s)=>[...document.querySelectorAll(s)];
+const consultSection=qs('#consult'),fixedCta=qs('.fixed-cta');
+if('IntersectionObserver' in window){
+  const consultObserver=new IntersectionObserver(([entry])=>{
+    fixedCta.hidden=entry.isIntersecting;
+  });
+  consultObserver.observe(consultSection);
+}
 function pick(key){const item=models[key];if(!item)return;qsa('.quick-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===key)));qsa('.product').forEach(c=>{const selected=c.dataset.model===key;c.classList.toggle('active',selected);c.setAttribute('aria-pressed',String(selected));const choice=c.querySelector('.price-choice');if(choice)choice.textContent=selected?'●':'○';});const r=qs('input[name="model"][value="'+key+'"]');if(r)r.checked=true; }
 qsa('.product').forEach(el=>{el.addEventListener('click',()=>pick(el.dataset.model));el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(el.dataset.model);}});});
 qsa('input[name="model"]').forEach(el=>el.addEventListener('change',()=>pick(el.value)));
